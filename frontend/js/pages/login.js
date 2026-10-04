@@ -1,5 +1,18 @@
 import { authApi } from '../api/challanApi.js';
 
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = type === 'success' 
+        ? `<i class='bx bx-check-circle'></i> ${message}`
+        : `<i class='bx bx-error-circle'></i> ${message}`;
+    toast.className = `toast ${type}`;
+    toast.classList.remove('hidden');
+
+    setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 3000);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // If already logged in, redirect to dashboard
     if (localStorage.getItem('token')) {
@@ -24,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loginBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Signing in...';
         loginBtn.disabled = true;
         if (errorMessage) {
-            errorMessage.style.display = 'none';
+            errorMessage.classList.add('hidden');
         }
 
         try {
@@ -34,17 +47,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Store token and redirect
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('adminUsername', data.admin.username);
-                window.location.href = 'index.html';
+                showToast('User login successful', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000); // Give time for toast to be seen before redirecting
             } else {
-                throw new Error(data.message || 'Login failed');
+                throw new Error('Wrong credentials');
             }
         } catch (error) {
-            if (errorMessage) {
-                errorMessage.innerHTML = `<i class='bx bx-error-circle'></i> ${error.message}`;
-                errorMessage.style.display = 'flex';
-            } else {
-                alert(error.message);
-            }
+            showToast(error.message, 'error');
         } finally {
             loginBtn.innerHTML = originalBtnText;
             loginBtn.disabled = false;

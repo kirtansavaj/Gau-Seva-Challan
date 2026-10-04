@@ -9,7 +9,7 @@ export function getAuthHeaders() {
 export function performLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('adminUsername');
-    window.location.href = 'login.html';
+    window.location.href = '/login.html';
 }
 
 document.addEventListener('DOMContentLoaded', () => {

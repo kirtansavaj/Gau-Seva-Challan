@@ -90,6 +90,9 @@ function renderDonationsTable(donations) {
                     <button class="action-btn" onclick="window.shareReceipt('${d._id}')" title="Share Receipt">
                         <i class='bx bx-share-alt'></i>
                     </button>
+                    <button class="action-btn delete-btn" onclick="window.deleteChallan('${d._id}')" title="Delete Challan" style="color: #ef4444;">
+                        <i class='bx bx-trash'></i>
+                    </button>
                 </div>
             </td>
         `;
@@ -110,6 +113,26 @@ function initSearch() {
         }, 500);
     });
 }
+
+async function deleteChallan(id) {
+    if (!confirm('Are you sure you want to delete this challan? This action cannot be undone.')) {
+        return;
+    }
+
+    try {
+        const data = await challanApi.deleteChallan(id);
+
+        if (data.success) {
+            showToast('Challan deleted successfully');
+            loadDashboardData();
+        } else {
+            showToast(data.message || 'Failed to delete', 'error');
+        }
+    } catch (error) {
+        showToast('Error deleting challan', 'error');
+    }
+}
+window.deleteChallan = deleteChallan;
 window.viewReceipt = viewReceipt;
 window.shareReceipt = shareReceipt;
 window.downloadReceipt = downloadReceipt;

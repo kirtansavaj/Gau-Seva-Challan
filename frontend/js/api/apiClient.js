@@ -30,10 +30,13 @@ export async function fetchApi(endpoint, options = {}) {
         const response = await fetch(url, config);
         
         if (response.status === 401) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('adminUsername');
-            window.location.href = 'login.html';
-            return;
+            // Don't redirect if we are already doing a login request
+            if (!endpoint.includes('/auth/login')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('adminUsername');
+                window.location.href = 'login.html';
+                return;
+            }
         }
 
         const contentType = response.headers.get("content-type");

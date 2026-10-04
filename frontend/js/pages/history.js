@@ -70,6 +70,9 @@ function renderHistoryTable(donations) {
                     <button class="action-btn" onclick="window.shareReceipt('${d._id}')" title="Share Receipt">
                         <i class='bx bx-share-alt'></i>
                     </button>
+                    <button class="action-btn delete-btn" onclick="window.deleteChallan('${d._id}')" title="Delete Challan" style="color: #ef4444;">
+                        <i class='bx bx-trash'></i>
+                    </button>
                 </div>
             </td>
         `;
