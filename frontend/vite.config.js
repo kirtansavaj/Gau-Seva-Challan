@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
+import { copyFileSync, existsSync } from 'fs';
 
 const CLEAN_ROUTES = {
   '/dashboard': '/index.html',
@@ -57,6 +58,13 @@ function cleanUrlsPlugin() {
     },
     configurePreviewServer(server) {
       server.middlewares.use(cleanUrlsMiddleware);
+    },
+    closeBundle() {
+      const distIndex = resolve(import.meta.dirname, 'dist', 'index.html');
+      const distDashboard = resolve(import.meta.dirname, 'dist', 'dashboard.html');
+      if (existsSync(distIndex)) {
+        copyFileSync(distIndex, distDashboard);
+      }
     }
   };
 }
