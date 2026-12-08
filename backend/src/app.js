@@ -8,6 +8,9 @@ const logger = require('./config/logger');
 
 const app = express();
 
+// Trust Render / reverse-proxy X-Forwarded-For headers for accurate rate limiting
+app.set('trust proxy', 1);
+
 // HTTP Request Logging Middleware (Prints every request to terminal console)
 app.use((req, res, next) => {
   const start = Date.now();
@@ -45,6 +48,11 @@ app.use('/api', limiter);
 // Body parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Health / root check
+app.get('/', (req, res) => {
+  res.status(200).json({ success: true, message: 'Vaishnav Gau Seva Trust API is running' });
+});
 
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
