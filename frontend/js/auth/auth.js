@@ -9,23 +9,23 @@ export function getAuthHeaders() {
 export function performLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('adminUsername');
-    window.location.href = '/login.html';
+    window.location.href = '/login';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     const token = localStorage.getItem('token');
-    
-    const isLoginPage = window.location.pathname.endsWith('login.html');
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const isLoginPage = path === '/login' || path.endsWith('/login.html');
 
     // Redirect to login if no token and not on login page
     if (!token && !isLoginPage) {
-        window.location.href = 'login.html';
+        window.location.href = '/login';
         return;
     }
 
     // Redirect to dashboard if they have a token and are on login page
     if (token && isLoginPage) {
-        window.location.href = 'index.html';
+        window.location.href = '/dashboard';
         return;
     }
 

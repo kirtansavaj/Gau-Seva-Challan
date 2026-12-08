@@ -4,12 +4,47 @@ import { viewReceipt, shareReceipt, downloadReceipt } from '../receiptAPI.js';
 let currentPage = 1;
 const limit = 15;
 let currentSearchQuery = '';
+let currentModeFilter = 'All';
+let currentDonations = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+    initAdminProfile();
+    initSidebarClose();
+    initModeFilters();
     loadHistoryData();
     initSearch();
     initPagination();
 });
+
+function initAdminProfile() {
+    const adminUsername = localStorage.getItem('adminUsername') || 'Admin';
+    const nameEl = document.getElementById('sidebarAdminName');
+    const avatarEl = document.getElementById('headerAdminAvatar');
+    if (nameEl) nameEl.textContent = adminUsername;
+    if (avatarEl) avatarEl.textContent = adminUsername.charAt(0).toUpperCase();
+}
+
+function initSidebarClose() {
+    const closeBtn = document.getElementById('closeSidebarBtn');
+    const navbar = document.querySelector('.navbar');
+    if (!closeBtn || !navbar) return;
+
+    closeBtn.addEventListener('click', () => {
+        navbar.classList.remove('active');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
@@ -22,17 +57,33 @@ function showToast(message, type = 'success') {
     }, 3000);
 }
 
+function initModeFilters() {
+    const chips = document.querySelectorAll('.mode-chip');
+    chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+            currentModeFilter = chip.getAttribute('data-mode-filter') || 'All';
+            chips.forEach((btn) => {
+                btn.classList.toggle('active', btn === chip);
+            });
+            renderFilteredHistory();
+        });
+    });
+}
+
 async function loadHistoryData() {
     try {
         const data = await challanApi.getHistoryData(currentPage, limit, currentSearchQuery);
 
         if (data && data.success) {
-            renderHistoryTable(data.data.donations);
+            currentDonations = data.data.donations || [];
+            renderFilteredHistory();
             updatePaginationControls(data.data.currentPage, data.data.totalPages);
         } else if (data && !data.success) {
             showToast(data.message || 'Failed to load history', 'error');
             const tbody = document.getElementById('historyTableBody');
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Error loading data.</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center empty-cell">Error loading data.</td></tr>';
+            const mobileList = document.getElementById('historyMobileList');
+            if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">Error loading data.</div>';
         }
     } catch (error) {
         showToast('Failed to load history', 'error');
@@ -40,50 +91,104 @@ async function loadHistoryData() {
     }
 }
 
+function renderActionButtons(d) {
+    const safeChallan = escapeHtml(d.challanNo);
+    const id = escapeHtml(d._id);
+    return `
+        <div class="action-group">
+            <button type="button" class="action-btn" onclick="window.viewReceipt('${id}')" aria-label="View slip ${safeChallan}" title="View PDF">
+                <span class="material-symbols-outlined">visibility</span>
+            </button>
+            <button type="button" class="action-btn" onclick="window.downloadReceipt('${id}')" aria-label="Download slip ${safeChallan}" title="Download PDF">
+                <span class="material-symbols-outlined">download</span>
+            </button>
+            <button type="button" class="action-btn share-btn" onclick="window.shareReceipt('${id}')" aria-label="Share slip ${safeChallan}" title="Share Receipt">
+                <span class="material-symbols-outlined">share</span>
+            </button>
+            <button type="button" class="action-btn delete-btn" onclick="window.deleteChallan('${id}')" aria-label="Delete slip ${safeChallan}" title="Delete Challan">
+                <span class="material-symbols-outlined">delete</span>
+            </button>
+        </div>
+    `;
+}
+
+function renderFilteredHistory() {
+    const filtered = currentModeFilter === 'All'
+        ? currentDonations
+        : currentDonations.filter(d => d.paymentMode === currentModeFilter);
+
+    const countEl = document.getElementById('historyCount');
+    if (countEl) {
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'challan' : 'challans'}`;
+    }
+
+    renderHistoryTable(filtered);
+}
+
 function renderHistoryTable(donations) {
     const tbody = document.getElementById('historyTableBody');
-    tbody.innerHTML = '';
+    const mobileList = document.getElementById('historyMobileList');
+    if (tbody) tbody.innerHTML = '';
+    if (mobileList) mobileList.innerHTML = '';
 
     if (donations.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No donations found.</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center empty-cell">No donations found.</td></tr>';
+        if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">No donations found.</div>';
         return;
     }
 
     donations.forEach(d => {
-        const tr = document.createElement('tr');
+        const challanNo = escapeHtml(d.challanNo);
+        const donorName = escapeHtml(d.donorName);
+        const mobile = escapeHtml(d.mobile);
+        const mode = escapeHtml(d.paymentMode);
+        const dateStr = new Date(d.receiptDate).toLocaleDateString('en-IN');
+        const amountStr = `₹ ${Number(d.amount || 0).toLocaleString('en-IN')}`;
+        const badgeClass = d.paymentMode === 'UPI' ? 'mode-badge mode-upi' : 'mode-badge';
+        const actionsHtml = renderActionButtons(d);
 
-        tr.innerHTML = `
-            <td data-label="Challan No"><strong>${d.challanNo}</strong></td>
-            <td data-label="Date">${new Date(d.receiptDate).toLocaleDateString('en-IN')}</td>
-            <td data-label="Donor Name">${d.donorName}</td>
-            <td data-label="Mobile">${d.mobile}</td>
-            <td data-label="Amount">₹ ${d.amount.toLocaleString('en-IN')}</td>
-            <td data-label="Mode">${d.paymentMode}</td>
-            <td class="action-cell">
-                <div class="flex gap-2">
-                    <button class="action-btn" onclick="window.viewReceipt('${d._id}')" title="View PDF">
-                        <i class='bx bx-show'></i>
-                    </button>
-                    <button class="action-btn" onclick="window.downloadReceipt('${d._id}')" title="Download PDF">
-                        <i class='bx bx-download'></i>
-                    </button>
-                    <button class="action-btn" onclick="window.shareReceipt('${d._id}')" title="Share Receipt">
-                        <i class='bx bx-share-alt'></i>
-                    </button>
-                    <button class="action-btn delete-btn" onclick="window.deleteChallan('${d._id}')" title="Delete Challan" style="color: #ef4444;">
-                        <i class='bx bx-trash'></i>
-                    </button>
+        if (tbody) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="cell-mono">${challanNo}</td>
+                <td class="cell-muted-mono">${dateStr}</td>
+                <td class="cell-donor">${donorName}</td>
+                <td class="cell-muted-mono">${mobile}</td>
+                <td class="cell-amount">${amountStr}</td>
+                <td><span class="${badgeClass}">${mode}</span></td>
+                <td class="action-cell">${actionsHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        if (mobileList) {
+            const card = document.createElement('article');
+            card.className = 'history-mobile-card';
+            card.innerHTML = `
+                <div class="mobile-card-top">
+                    <div>
+                        <p class="mobile-challan-no">${challanNo}</p>
+                        <h3 class="mobile-donor-name">${donorName}</h3>
+                        <p class="mobile-mobile">${mobile}</p>
+                    </div>
+                    <div class="mobile-right">
+                        <span class="mobile-amount">${amountStr}</span>
+                        <span class="${badgeClass}">${mode}</span>
+                    </div>
                 </div>
-            </td>
-        `;
-        tbody.appendChild(tr);
+                <div class="mobile-card-bottom">
+                    <span class="mobile-date">${dateStr}</span>
+                    ${actionsHtml}
+                </div>
+            `;
+            mobileList.appendChild(card);
+        }
     });
 }
 
 function updatePaginationControls(current, total) {
     currentPage = current;
     document.getElementById('pageInfo').textContent = `Page ${current} of ${total || 1}`;
-
     document.getElementById('prevPage').disabled = current <= 1;
     document.getElementById('nextPage').disabled = current >= total;
 }
@@ -106,20 +211,16 @@ function initSearch() {
     const searchInput = document.getElementById('searchInput');
     let timeout = null;
 
+    if (!searchInput) return;
+
     searchInput.addEventListener('input', (e) => {
         clearTimeout(timeout);
         timeout = setTimeout(() => {
             currentSearchQuery = e.target.value.trim();
-            currentPage = 1; // reset to first page on new search
+            currentPage = 1;
             loadHistoryData();
         }, 500);
     });
-}
-
-function updatePagination() {
-    document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
-    document.getElementById('prevPage').disabled = currentPage === 1;
-    document.getElementById('nextPage').disabled = currentPage === totalPages;
 }
 
 async function deleteChallan(id) {

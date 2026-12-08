@@ -1,17 +1,41 @@
 import { challanApi } from '../api/challanApi.js';
 import { viewReceipt, shareReceipt, downloadReceipt } from '../receiptAPI.js';
+
 let currentChallanId = null;
 
 document.addEventListener('DOMContentLoaded', () => {
+    initAdminProfile();
+    initSidebarClose();
     initForm();
 });
+
+function initAdminProfile() {
+    const adminUsername = localStorage.getItem('adminUsername') || 'Admin';
+    const nameEl = document.getElementById('sidebarAdminName');
+    const avatarEl = document.getElementById('headerAdminAvatar');
+    if (nameEl) nameEl.textContent = adminUsername;
+    if (avatarEl) avatarEl.textContent = adminUsername.charAt(0).toUpperCase();
+}
+
+function initSidebarClose() {
+    const closeBtn = document.getElementById('closeSidebarBtn');
+    const navbar = document.querySelector('.navbar');
+    if (!closeBtn || !navbar) return;
+
+    closeBtn.addEventListener('click', () => {
+        navbar.classList.remove('active');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+}
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     toast.textContent = message;
     toast.className = `toast ${type}`;
     toast.classList.remove('hidden');
-    
+
     setTimeout(() => {
         toast.classList.add('hidden');
     }, 3000);
@@ -20,24 +44,22 @@ function showToast(message, type = 'success') {
 function initForm() {
     const form = document.getElementById('donationForm');
     const resetBtn = document.getElementById('btnReset');
-
     const donorNamesContainer = document.getElementById('donorNamesContainer');
-
     const addDonorBtn = document.getElementById('addDonorBtn');
+
     if (addDonorBtn && donorNamesContainer) {
         addDonorBtn.addEventListener('click', () => {
             const group = document.createElement('div');
             group.className = 'donor-name-input-group';
-            group.style.display = 'flex';
-            group.style.gap = '0.5rem';
-            group.style.marginBottom = '0.5rem';
-            
+
             group.innerHTML = `
-                <input type="text" class="donorNameInput" required minlength="3" placeholder="Enter additional name" style="flex: 1;">
-                <button type="button" class="btn-icon remove-donor-btn" style="color: var(--danger); width: 48px; height: 48px; background: var(--surface-bg); border: 1px solid var(--border); border-radius: var(--border-radius-sm);"><i class='bx bx-minus-circle' style="font-size: 1.5rem;"></i></button>
+                <input type="text" class="donorNameInput" required minlength="3" placeholder="Additional donor name">
+                <button type="button" class="remove-donor-btn" aria-label="Remove donor name" title="Remove donor name">
+                    <span class="material-symbols-outlined">remove_circle</span>
+                </button>
             `;
             donorNamesContainer.appendChild(group);
-            
+
             group.querySelector('.remove-donor-btn').addEventListener('click', () => {
                 group.remove();
             });
@@ -54,24 +76,23 @@ function initForm() {
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         const btnSave = document.getElementById('btnSave');
+        const originalBtnHtml = btnSave.innerHTML;
         btnSave.disabled = true;
-        btnSave.textContent = 'Saving...';
+        btnSave.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i><span>Saving...</span>';
 
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
         data.amount = Number(data.amount);
 
-        // Gather multiple donor names
         const donorNameInputs = document.querySelectorAll('.donorNameInput');
         const names = Array.from(donorNameInputs).map(input => input.value.trim()).filter(val => val !== '');
-        data.donorName = names.join(' & '); // Join names with &
-
+        data.donorName = names.join(' & ');
 
         try {
             const result = await challanApi.createChallan(data);
-            
+
             if (result.success) {
                 showToast('Challan generated successfully!');
                 form.reset();
@@ -87,25 +108,39 @@ function initForm() {
             showToast('Failed to connect to server', 'error');
         } finally {
             btnSave.disabled = false;
-            btnSave.textContent = 'Save Challan';
+            btnSave.innerHTML = originalBtnHtml;
         }
     });
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function showReceiptModal(donation) {
     currentChallanId = donation._id;
     const modal = document.getElementById('receiptModal');
     const preview = document.getElementById('receiptPreviewData');
-    
+
+    const remarksHtml = donation.remarks && String(donation.remarks).trim()
+        ? `<p><strong>Remarks:</strong> <span>${escapeHtml(String(donation.remarks).trim())}</span></p>`
+        : '';
+
     preview.innerHTML = `
-        <p><strong>Challan No:</strong> ${donation.challanNo}</p>
-        <p><strong>Donor Name:</strong> ${donation.donorName}</p>
-        <p><strong>Amount:</strong> ₹ ${donation.amount.toLocaleString('en-IN')}</p>
-        <p><strong>Date:</strong> ${new Date(donation.receiptDate).toLocaleDateString('en-IN')}</p>
-        <p><strong>Payment Mode:</strong> ${donation.paymentMode}</p>
-        <p><strong>Collected By:</strong> ${donation.collectedBy || 'Admin'}</p>
+        <p><strong>Challan No:</strong> <span>${escapeHtml(donation.challanNo)}</span></p>
+        <p><strong>Donor Name:</strong> <span>${escapeHtml(donation.donorName)}</span></p>
+        <p><strong>Amount:</strong> <span>₹ ${donation.amount.toLocaleString('en-IN')}</span></p>
+        <p><strong>Date:</strong> <span>${new Date(donation.receiptDate).toLocaleDateString('en-IN')}</span></p>
+        <p><strong>Payment Mode:</strong> <span>${escapeHtml(donation.paymentMode)}</span></p>
+        <p><strong>Collected By:</strong> <span>${escapeHtml(donation.collectedBy || 'Admin')}</span></p>
+        ${remarksHtml}
     `;
-    
+
     modal.classList.remove('hidden');
 }
 

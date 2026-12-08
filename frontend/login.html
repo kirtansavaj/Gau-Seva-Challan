@@ -3,52 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Gau Seva Admin</title>
-    <!-- Premium Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/global.css">
+    <title>Sign In — Vaishnav Gau Seva Trust Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/login.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 </head>
 <body>
-    <div class="login-container">
-        <div class="login-card">
-            <div class="login-header">
-                <img src="./images/logo.png" alt="Gau Seva Logo" class="login-logo">
-                <h1>Welcome Back</h1>
-                <p>Sign in to manage Gau Seva Dashboard</p>
+    <div class="login-layout">
+        <!-- Left Brand Sanctuary Panel -->
+        <aside class="brand-sanctuary">
+            <div class="brand-header">
+                <div class="brand-identity">
+                    <div class="brand-emblem-wrap">
+                        <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust Emblem" class="brand-emblem">
+                    </div>
+                    <div>
+                        <p class="brand-eyebrow">Gau Seva Parivar • Surat</p>
+                        <p class="brand-title">Vaishnav Gau Seva Trust</p>
+                    </div>
+                </div>
+                <span class="brand-phone-tablet">+91 87809 49494</span>
             </div>
-            
-            <form id="loginForm" class="login-form">
-                <div class="form-group">
-                    <label for="username" style="font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; display: block; color: var(--text-main);">Username or Email</label>
-                    <div class="input-with-icon">
-                        <i class='bx bx-user'></i>
-                        <input type="text" id="username" name="username" required placeholder="Enter your username">
+
+            <div class="brand-showcase">
+                <div class="illustration-frame">
+                    <img src="./images/gau_seva_illustration.jpg" alt="Sacred Gau Mata and Calf Illustration" class="illustration-img">
+                </div>
+                <div class="brand-copy">
+                    <h2>Stewarding every contribution with care and clarity.</h2>
+                    <p>Issue verified digital donation slips, track daily Gau Grass offerings, and manage donor records from one calm workspace.</p>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <span class="brand-motto">સંપ • સેવા • સહકાર</span>
+                <span class="brand-phone-desktop">+91 87809 49494</span>
+            </div>
+        </aside>
+
+        <!-- Right Sign-In Form Panel -->
+        <main class="login-main">
+            <article class="login-card">
+                <header class="login-header">
+                    <div class="card-emblem-wrap">
+                        <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust" class="card-emblem">
                     </div>
-                </div>
-                
-                <div class="form-group">
-                    <label for="password" style="font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; display: block; color: var(--text-main);">Password</label>
-                    <div class="input-with-icon">
-                        <i class='bx bx-lock-alt'></i>
-                        <input type="password" id="password" name="password" required placeholder="••••••••">
+                    <div class="login-heading">
+                        <h1>Welcome Back</h1>
+                        <p>Sign in to manage Vaishnav Gau Seva Trust Dashboard</p>
                     </div>
-                </div>
-                
-                <div id="loginError" class="error-message hidden">
-                    <i class='bx bx-error-circle'></i>
-                    <span id="loginErrorText">Invalid credentials</span>
-                </div>
-                
-                <button type="submit" class="btn btn-primary login-btn" id="btnLogin">
-                    Sign In <i class='bx bx-right-arrow-alt'></i>
-                </button>
-            </form>
-        </div>
+                </header>
+
+                <form id="loginForm" class="login-form">
+                    <label class="field-group" for="username">
+                        <span class="field-label">Username or Email</span>
+                        <div class="input-with-icon">
+                            <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
+                            <input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter your username">
+                        </div>
+                    </label>
+
+                    <div class="field-group">
+                        <div class="field-label-row">
+                            <label class="field-label" for="password">Password</label>
+                            <a href="#forgot-password" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
+                        </div>
+                        <div class="input-with-icon">
+                            <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
+                            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="has-trailing-btn">
+                            <button type="button" id="togglePasswordBtn" class="toggle-password-btn" aria-label="Show password">
+                                <span id="togglePasswordIcon" class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="remember-row">
+                        <label class="remember-label">
+                            <input type="checkbox" id="rememberMe" checked>
+                            <span>Keep me signed in on this device</span>
+                        </label>
+                    </div>
+
+                    <div id="loginError" class="error-message hidden" role="alert">
+                        <i class='bx bx-error-circle'></i>
+                        <span id="loginErrorText">Invalid credentials</span>
+                    </div>
+
+                    <button type="submit" class="login-btn" id="btnLogin">
+                        <span>Sign In to Dashboard</span>
+                        <span class="material-symbols-outlined btn-arrow" aria-hidden="true">arrow_forward</span>
+                    </button>
+                </form>
+
+                <footer class="card-footer">
+                    <p>Authorized Trust Staff &amp; Volunteers Only</p>
+                </footer>
+            </article>
+        </main>
     </div>
-    
+
     <div id="toast" class="toast hidden"></div>
 
     <script type="module" src="js/auth/auth.js"></script>

@@ -34,7 +34,7 @@ export async function fetchApi(endpoint, options = {}) {
             if (!endpoint.includes('/auth/login')) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('adminUsername');
-                window.location.href = 'login.html';
+                window.location.href = '/login';
                 return;
             }
         }

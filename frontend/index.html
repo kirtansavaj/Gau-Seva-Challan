@@ -3,109 +3,177 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Gau Seva</title>
-    <!-- Premium Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/global.css">
+    <title>Dashboard — Vaishnav Gau Seva Trust</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/dashboard.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="./images/logo.png" alt="Logo" class="nav-logo">
-            <span class="nav-brand-text">Vaishnav Gau Seva Parivar Surat</span>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="navbar" aria-label="Primary navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand-row">
+                    <a href="/dashboard" class="sidebar-brand" aria-label="Go to Dashboard">
+                        <div class="brand-emblem-wrap">
+                            <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust Emblem" class="brand-emblem">
+                        </div>
+                        <div>
+                            <p class="brand-eyebrow">Gau Seva</p>
+                            <p class="brand-title">Vaishnav Trust</p>
+                        </div>
+                    </a>
+                    <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Close navigation menu">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <nav class="nav-links">
+                    <a href="/dashboard" class="nav-link active" aria-current="page">
+                        <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/new-challan" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+                        <span>New Challan</span>
+                    </a>
+                    <a href="/history" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+                        <span>Challan History</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="#" id="logoutBtn" class="nav-link logout-link">
+                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                    <span>Logout</span>
+                </a>
+                <div class="sidebar-meta">
+                    <span class="sidebar-city">Surat</span>
+                    <span class="sidebar-phone">87809 49494</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-workspace">
+            <header class="top-header">
+                <div class="header-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <label class="search-bar" for="searchInput">
+                        <span class="sr-only">Search by Challan, Name, Mobile</span>
+                        <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+                        <input type="search" id="searchInput" placeholder="Search by Challan, Name, Mobile...">
+                    </label>
+                </div>
+
+                <div class="header-right">
+                    <a href="/profile" class="header-profile">
+                        <span class="profile-avatar" id="headerAdminAvatar">A</span>
+                        <span class="profile-name" id="sidebarAdminName">Admin</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="overview-header">
+                    <div class="overview-copy">
+                        <h1>Overview</h1>
+                        <p>Welcome back! Here's what's happening today.</p>
+                    </div>
+                    <a href="/new-challan" class="btn-primary">
+                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                        <span>New Challan</span>
+                    </a>
+                </section>
+
+                <div id="toast" class="toast hidden"></div>
+
+                <!-- 4 Metric Cards -->
+                <section aria-label="Collection metrics" class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Today's Collection</span>
+                            <span class="stat-value" id="todayTotal">₹ 0</span>
+                        </div>
+                        <div class="stat-icon icon-warm">
+                            <span class="material-symbols-outlined" aria-hidden="true">currency_rupee</span>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Monthly Collection</span>
+                            <span class="stat-value" id="monthTotal">₹ 0</span>
+                        </div>
+                        <div class="stat-icon icon-sage">
+                            <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Total Donations</span>
+                            <span class="stat-value value-primary" id="allTimeTotal">₹ 0</span>
+                        </div>
+                        <div class="stat-icon icon-dark">
+                            <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Receipts Generated</span>
+                            <span class="stat-value" id="receiptCount">0</span>
+                        </div>
+                        <div class="stat-icon icon-warm">
+                            <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Recent Donations Section -->
+                <section class="recent-section">
+                    <div class="recent-header">
+                        <h2>Recent Donations</h2>
+                        <a href="/history" class="view-all-link">View all challans</a>
+                    </div>
+
+                    <!-- Desktop & Tablet Table View -->
+                    <div class="table-container">
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Challan No</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Donor Name</th>
+                                        <th scope="col" class="text-right">Amount</th>
+                                        <th scope="col" class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentDonationsTable">
+                                    <tr><td colspan="5" class="text-center empty-cell">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Card List View -->
+                    <div id="donationsMobileList" class="mobile-donations-list">
+                        <div class="mobile-empty-card">Loading...</div>
+                    </div>
+                </section>
+            </main>
         </div>
-        <ul class="nav-links">
-            <li class="active"><a href="index.html"><i class='bx bx-grid-alt'></i> Dashboard</a></li>
-            <li><a href="new-challan.html"><i class='bx bx-plus-circle'></i> New Challan</a></li>
-            <li><a href="history.html"><i class='bx bx-history'></i> Challan History</a></li>
-            <li><a href="#" id="logoutBtn"><i class='bx bx-log-out'></i> Logout</a></li>
-        </ul>
-    </nav>
+    </div>
 
-    <main class="main-content">
-        <header class="top-header">
-            <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
-                <i class="bx bx-menu"></i>
-            </button>
-            <div class="search-bar">
-                <i class='bx bx-search'></i>
-                <input type="text" id="searchInput" placeholder="Search by Challan, Name, Mobile...">
-            </div>
-            <a href="profile.html" class="header-profile">
-                <div class="profile-avatar">A</div>
-                <div style="display: flex; flex-direction: column;">
-                    <span class="profile-name" id="sidebarAdminName">Admin</span>
-                </div>
-            </a>
-        </header>
-
-        <div class="dashboard-header mb-4" style="margin-bottom: 2rem;">
-            <div>
-                <h1 class="section-title" style="margin-bottom: 0.5rem;">Overview</h1>
-                <p class="section-subtitle">Welcome back! Here's what's happening today.</p>
-            </div>
-        </div>
-
-        <div id="toast" class="toast hidden"></div>
-
-        <section id="dashboard" class="page-section">
-            <div class="stats-grid">
-                <div class="stat-card gradient-1">
-                    <div class="stat-info">
-                        <h3>Today's Collection</h3>
-                        <p id="todayTotal">₹ 0</p>
-                    </div>
-                    <div class="stat-icon" style="margin-left: auto;"><i class='bx bx-rupee'></i></div>
-                </div>
-                <div class="stat-card gradient-2">
-                    <div class="stat-info">
-                        <h3>Monthly Collection</h3>
-                        <p id="monthTotal">₹ 0</p>
-                    </div>
-                    <div class="stat-icon" style="margin-left: auto;"><i class='bx bx-calendar-event'></i></div>
-                </div>
-                <div class="stat-card gradient-3">
-                    <div class="stat-info">
-                        <h3>Total Donations</h3>
-                        <p id="allTimeTotal">₹ 0</p>
-                    </div>
-                    <div class="stat-icon" style="margin-left: auto;"><i class='bx bx-wallet'></i></div>
-                </div>
-                <div class="stat-card gradient-4">
-                    <div class="stat-info">
-                        <h3>Receipts Generated</h3>
-                        <p id="receiptCount">0</p>
-                    </div>
-                    <div class="stat-icon" style="margin-left: auto;"><i class='bx bx-receipt'></i></div>
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;" class="mt-4">
-                <h3 class="section-title" style="margin: 0;">Recent Donations</h3>
-            </div>
-            
-            <div class="table-container">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Challan No</th>
-                            <th>Date</th>
-                            <th>Donor Name</th>
-                            <th>Amount</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recentDonationsTable">
-                        <tr><td colspan="5" class="text-center">Loading...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-    
     <script type="module" src="js/utils/navigation.js"></script>
     <script type="module" src="js/auth/auth.js"></script>
     <script type="module" src="js/pages/dashboard.js"></script>

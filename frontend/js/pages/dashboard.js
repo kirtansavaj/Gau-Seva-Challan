@@ -2,9 +2,41 @@ import { challanApi } from '../api/challanApi.js';
 import { viewReceipt, shareReceipt, downloadReceipt } from '../receiptAPI.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+    initAdminProfile();
+    initSidebarClose();
     loadDashboardData();
     initSearch();
 });
+
+function initAdminProfile() {
+    const adminUsername = localStorage.getItem('adminUsername') || 'Admin';
+    const nameEl = document.getElementById('sidebarAdminName');
+    const avatarEl = document.getElementById('headerAdminAvatar');
+    if (nameEl) nameEl.textContent = adminUsername;
+    if (avatarEl) avatarEl.textContent = adminUsername.charAt(0).toUpperCase();
+}
+
+function initSidebarClose() {
+    const closeBtn = document.getElementById('closeSidebarBtn');
+    const navbar = document.querySelector('.navbar');
+    if (!closeBtn || !navbar) return;
+
+    closeBtn.addEventListener('click', () => {
+        navbar.classList.remove('active');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
@@ -27,7 +59,9 @@ async function loadDashboardData(searchQuery = '') {
         } else if (data && !data.success) {
             showToast(data.message || 'Failed to load data', 'error');
             const tbody = document.getElementById('recentDonationsTable');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center">Error loading data.</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center empty-cell">Error loading data.</td></tr>';
+            const mobileList = document.getElementById('donationsMobileList');
+            if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">Error loading data.</div>';
         }
     } catch (error) {
         showToast('Failed to load data', 'error');
@@ -63,40 +97,76 @@ function updateDashboardStats(donations) {
     document.getElementById('receiptCount').textContent = donations.length;
 }
 
+function renderActionButtons(d) {
+    const safeChallan = escapeHtml(d.challanNo);
+    const id = escapeHtml(d._id);
+    return `
+        <div class="action-group">
+            <button type="button" class="action-btn" onclick="window.viewReceipt('${id}')" aria-label="View slip ${safeChallan}" title="View PDF">
+                <span class="material-symbols-outlined">visibility</span>
+            </button>
+            <button type="button" class="action-btn" onclick="window.downloadReceipt('${id}')" aria-label="Download slip ${safeChallan}" title="Download PDF">
+                <span class="material-symbols-outlined">download</span>
+            </button>
+            <button type="button" class="action-btn share-btn" onclick="window.shareReceipt('${id}')" aria-label="Share slip ${safeChallan}" title="Share Receipt">
+                <span class="material-symbols-outlined">share</span>
+            </button>
+            <button type="button" class="action-btn delete-btn" onclick="window.deleteChallan('${id}')" aria-label="Delete slip ${safeChallan}" title="Delete Challan">
+                <span class="material-symbols-outlined">delete</span>
+            </button>
+        </div>
+    `;
+}
+
 function renderDonationsTable(donations) {
     const tbody = document.getElementById('recentDonationsTable');
-    tbody.innerHTML = '';
+    const mobileList = document.getElementById('donationsMobileList');
+    if (tbody) tbody.innerHTML = '';
+    if (mobileList) mobileList.innerHTML = '';
 
     if (donations.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No donations found.</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center empty-cell">No donations found.</td></tr>';
+        if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">No donations found.</div>';
         return;
     }
 
     donations.slice(0, 10).forEach(d => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td data-label="Challan No"><strong>${d.challanNo}</strong></td>
-            <td data-label="Date">${new Date(d.receiptDate).toLocaleDateString('en-IN')}</td>
-            <td data-label="Donor Name">${d.donorName}</td>
-            <td data-label="Amount">₹ ${d.amount.toLocaleString('en-IN')}</td>
-            <td class="action-cell">
-                <div class="flex gap-2">
-                    <button class="action-btn" onclick="window.viewReceipt('${d._id}')" title="View PDF">
-                        <i class='bx bx-show'></i>
-                    </button>
-                    <button class="action-btn" onclick="window.downloadReceipt('${d._id}')" title="Download PDF">
-                        <i class='bx bx-download'></i>
-                    </button>
-                    <button class="action-btn" onclick="window.shareReceipt('${d._id}')" title="Share Receipt">
-                        <i class='bx bx-share-alt'></i>
-                    </button>
-                    <button class="action-btn delete-btn" onclick="window.deleteChallan('${d._id}')" title="Delete Challan" style="color: #ef4444;">
-                        <i class='bx bx-trash'></i>
-                    </button>
+        const challanNo = escapeHtml(d.challanNo);
+        const donorName = escapeHtml(d.donorName);
+        const dateStr = new Date(d.receiptDate).toLocaleDateString('en-IN');
+        const amountStr = `₹ ${Number(d.amount || 0).toLocaleString('en-IN')}`;
+        const actionsHtml = renderActionButtons(d);
+
+        if (tbody) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="cell-mono">${challanNo}</td>
+                <td class="cell-date">${dateStr}</td>
+                <td class="cell-donor">${donorName}</td>
+                <td class="cell-amount">${amountStr}</td>
+                <td class="action-cell">${actionsHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        if (mobileList) {
+            const card = document.createElement('article');
+            card.className = 'donation-mobile-card';
+            card.innerHTML = `
+                <div class="mobile-card-top">
+                    <div>
+                        <p class="mobile-challan-no">${challanNo}</p>
+                        <h3 class="mobile-donor-name">${donorName}</h3>
+                    </div>
+                    <span class="mobile-amount">${amountStr}</span>
                 </div>
-            </td>
-        `;
-        tbody.appendChild(tr);
+                <div class="mobile-card-bottom">
+                    <span class="mobile-date">${dateStr}</span>
+                    ${actionsHtml}
+                </div>
+            `;
+            mobileList.appendChild(card);
+        }
     });
 }
 

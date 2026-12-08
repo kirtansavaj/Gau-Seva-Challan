@@ -3,95 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>History - Gau Seva</title>
-    <!-- Premium Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/global.css">
-    <link rel="stylesheet" href="./css/dashboard.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <title>Donation History — Vaishnav Gau Seva Trust</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/history.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="./images/logo.png" alt="Logo" class="nav-logo">
-            <span class="nav-brand-text">Vaishnav Gau Seva Parivar Surat</span>
-        </div>
-        <ul class="nav-links">
-            <li><a href="index.html"><i class='bx bx-grid-alt'></i> Dashboard</a></li>
-            <li><a href="new-challan.html"><i class='bx bx-plus-circle'></i> New Challan</a></li>
-            <li class="active"><a href="history.html"><i class='bx bx-history'></i> Challan History</a></li>
-            <li><a href="#" id="logoutBtn"><i class='bx bx-log-out'></i> Logout</a></li>
-        </ul>
-    </nav>
-
-    <main class="main-content">
-        <header class="top-header">
-            <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
-                <i class="bx bx-menu"></i>
-            </button>
-            <div class="search-bar">
-                <i class='bx bx-search'></i>
-                <input type="text" id="searchInput" placeholder="Search by Challan, Name, Mobile...">
-            </div>
-            <a href="profile.html" class="user-profile">
-                <div class="avatar">A</div>
-                <div style="display: flex; flex-direction: column;">
-                    <span class="profile-name">Admin</span>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="navbar" aria-label="Primary navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand-row">
+                    <a href="/dashboard" class="sidebar-brand" aria-label="Go to Dashboard">
+                        <div class="brand-emblem-wrap">
+                            <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust Emblem" class="brand-emblem">
+                        </div>
+                        <div>
+                            <p class="brand-eyebrow">Gau Seva</p>
+                            <p class="brand-title">Vaishnav Trust</p>
+                        </div>
+                    </a>
+                    <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Close navigation menu">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
                 </div>
-            </a>
-        </header>
 
-        <div id="toast" class="toast hidden"></div>
+                <nav class="nav-links">
+                    <a href="/dashboard" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/new-challan" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+                        <span>New Challan</span>
+                    </a>
+                    <a href="/history" class="nav-link active" aria-current="page">
+                        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+                        <span>Challan History</span>
+                    </a>
+                </nav>
+            </div>
 
-        <section id="history" class="page-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                <div>
-                    <h2 class="section-title" style="margin-bottom: 0.5rem;">Donation History</h2>
-                    <p class="section-subtitle">View and manage all generated challans.</p>
+            <div class="sidebar-bottom">
+                <a href="#" id="logoutBtn" class="nav-link logout-link">
+                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                    <span>Logout</span>
+                </a>
+                <div class="sidebar-meta">
+                    <span class="sidebar-city">Surat</span>
+                    <span class="sidebar-phone">87809 49494</span>
                 </div>
-                <button class="btn btn-primary" onclick="window.location.href='new-challan.html'">
-                    <i class='bx bx-plus'></i> New Challan
-                </button>
             </div>
-            
-            <div class="table-container">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Challan No</th>
-                            <th>Date</th>
-                            <th>Donor Name</th>
-                            <th>Mobile</th>
-                            <th>Amount</th>
-                            <th>Mode</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody">
-                        <tr><td colspan="7" class="text-center">Loading...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="pagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
-                <button class="btn btn-secondary" id="prevPage" disabled><i class='bx bx-chevron-left'></i> Previous</button>
-                <span id="pageInfo" style="font-weight: 500; color: var(--text-main);">Page 1 of 1</span>
-                <button class="btn btn-secondary" id="nextPage" disabled>Next <i class='bx bx-chevron-right'></i></button>
-            </div>
-        </section>
-    </main>
-    
-    <!-- Delete Confirmation Modal -->
-    <div id="deleteModal" class="modal hidden">
-        <div class="modal-content" style="max-width: 400px;">
-            <div style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"><i class='bx bx-error-circle'></i></div>
-            <h2>Confirm Deletion</h2>
-            <p style="color: var(--text-light); margin-bottom: 2rem;">Are you sure you want to delete this challan? This action cannot be undone.</p>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" id="btnCancelDelete">Cancel</button>
-                <button class="btn btn-primary" id="btnConfirmDelete" style="background: var(--danger); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);">Delete</button>
-            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-workspace">
+            <header class="top-header">
+                <div class="header-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <label class="search-bar" for="searchInput">
+                        <span class="sr-only">Search by Challan, Name, Mobile</span>
+                        <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+                        <input type="search" id="searchInput" placeholder="Search by Challan, Name, Mobile...">
+                    </label>
+                </div>
+
+                <div class="header-right">
+                    <a href="/profile" class="header-profile">
+                        <span class="profile-avatar" id="headerAdminAvatar">A</span>
+                        <span class="profile-name" id="sidebarAdminName">Admin</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="page-heading-row">
+                    <div class="page-heading">
+                        <h1>Donation History</h1>
+                        <p>View and manage all generated challans.</p>
+                    </div>
+                    <a href="/new-challan" class="btn-primary">
+                        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                        <span>New Challan</span>
+                    </a>
+                </section>
+
+                <div id="toast" class="toast hidden"></div>
+
+                <!-- Mode Filter Strip -->
+                <section class="filter-strip">
+                    <div class="mode-filter-group" role="group" aria-label="Filter by payment mode">
+                        <button type="button" data-mode-filter="All" class="mode-chip active">All Modes</button>
+                        <button type="button" data-mode-filter="Cash" class="mode-chip">Cash</button>
+                        <button type="button" data-mode-filter="UPI" class="mode-chip">UPI</button>
+                        <button type="button" data-mode-filter="Bank Transfer" class="mode-chip">Bank Transfer</button>
+                        <button type="button" data-mode-filter="Cheque" class="mode-chip">Cheque</button>
+                    </div>
+                    <span id="historyCount" class="history-count">0 challans</span>
+                </section>
+
+                <!-- Desktop & Tablet Table View -->
+                <div class="table-container">
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Challan No</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Donor Name</th>
+                                    <th scope="col">Mobile</th>
+                                    <th scope="col" class="text-right">Amount</th>
+                                    <th scope="col">Mode</th>
+                                    <th scope="col" class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr><td colspan="7" class="text-center empty-cell">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Mobile Card List View -->
+                <div id="historyMobileList" class="mobile-history-list">
+                    <div class="mobile-empty-card">Loading...</div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-bar">
+                    <button type="button" class="btn-secondary" id="prevPage" disabled>
+                        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                        <span>Previous</span>
+                    </button>
+                    <span id="pageInfo" class="page-info">Page 1 of 1</span>
+                    <button type="button" class="btn-secondary" id="nextPage" disabled>
+                        <span>Next</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                    </button>
+                </div>
+            </main>
         </div>
     </div>
 

@@ -3,79 +3,122 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Gau Seva</title>
-    <!-- Premium Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/global.css">
+    <title>Admin Profile — Vaishnav Gau Seva Trust</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/profile.css">
-    <link rel="stylesheet" href="./css/responsive.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <img src="./images/logo.png" alt="Logo" class="nav-logo">
-            <span class="nav-brand-text">Vaishnav Gau Seva Parivar Surat</span>
-        </div>
-        <ul class="nav-links">
-            <li><a href="index.html"><i class='bx bx-grid-alt'></i> Dashboard</a></li>
-            <li><a href="new-challan.html"><i class='bx bx-plus-circle'></i> New Challan</a></li>
-            <li><a href="history.html"><i class='bx bx-history'></i> Challan History</a></li>
-        </ul>
-        <div class="nav-bottom">
-            <a href="#" id="logoutBtn" class="logout-link"><i class='bx bx-log-out'></i> Logout</a>
-        </div>
-    </nav>
-
-    <main class="main-content">
-        <header class="top-header">
-            <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
-                <i class="bx bx-menu"></i>
-            </button>
-            <div class="search-bar" style="visibility: hidden;">
-                <i class='bx bx-search'></i>
-                <input type="text" placeholder="Search...">
-            </div>
-            <a href="profile.html" class="user-profile" style="background: var(--bg-body); border-color: var(--primary-light);">
-                <div class="avatar">A</div>
-                <div style="display: flex; flex-direction: column;">
-                    <span class="profile-name">Admin</span>
-                </div>
-            </a>
-        </header>
-
-        <div id="toast" class="toast hidden"></div>
-
-        <section id="profile" class="page-section">
-            <h2 class="section-title text-center" style="margin-bottom: 2rem;">Admin Profile</h2>
-            
-            <div class="profile-container">
-                <div class="profile-header">
-                    <div class="large-avatar">A</div>
-                    <div>
-                        <h3 id="displayUsername">Admin Name</h3>
-                        <p id="displayAdminEmail">admin@gauseva.com</p>
-                    </div>
-                </div>
-
-                <form id="profileForm" class="profile-form">
-                    <div class="form-section">
-                        <h4>Profile Details</h4>
-                        <div class="form-group">
-                            <label for="username">Username / Full Name</label>
-                            <input type="text" id="username" name="username" required>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="navbar" aria-label="Primary navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand-row">
+                    <a href="/dashboard" class="sidebar-brand" aria-label="Go to Dashboard">
+                        <div class="brand-emblem-wrap">
+                            <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust Emblem" class="brand-emblem">
                         </div>
-                    </div>
+                        <div>
+                            <p class="brand-eyebrow">Gau Seva</p>
+                            <p class="brand-title">Vaishnav Trust</p>
+                        </div>
+                    </a>
+                    <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Close navigation menu">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
 
-
-
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" id="btnSave">Save Changes</button>
-                    </div>
-                </form>
+                <nav class="nav-links">
+                    <a href="/dashboard" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/new-challan" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+                        <span>New Challan</span>
+                    </a>
+                    <a href="/history" class="nav-link">
+                        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+                        <span>Challan History</span>
+                    </a>
+                </nav>
             </div>
-        </section>
-    </main>
+
+            <div class="sidebar-bottom">
+                <a href="#" id="logoutBtn" class="nav-link logout-link">
+                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                    <span>Logout</span>
+                </a>
+                <div class="sidebar-meta">
+                    <span class="sidebar-city">Surat</span>
+                    <span class="sidebar-phone">87809 49494</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-workspace">
+            <header class="top-header">
+                <div class="header-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <span class="header-context">Account Settings • Vaishnav Gau Seva Trust</span>
+                </div>
+
+                <div class="header-right">
+                    <a href="/profile" class="header-profile active-profile" aria-current="page">
+                        <span class="profile-avatar" id="headerAdminAvatar">A</span>
+                        <span class="profile-name" id="sidebarAdminName">Admin</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="page-heading">
+                    <h1>Admin Profile</h1>
+                    <p>Manage your administrator account details and trust access.</p>
+                </section>
+
+                <div id="toast" class="toast hidden"></div>
+
+                <article class="profile-card">
+                    <!-- Identity Header -->
+                    <div class="identity-header">
+                        <div class="identity-left">
+                            <div class="large-avatar" id="largeAvatar">A</div>
+                            <div class="identity-text">
+                                <h2 id="displayUsername">Admin</h2>
+                                <p id="displayAdminEmail">admin@gauseva.com</p>
+                            </div>
+                        </div>
+
+                        <span class="role-badge">Trust Administrator</span>
+                    </div>
+
+                    <!-- Profile Details Form -->
+                    <form id="profileForm" class="profile-form">
+                        <h3 class="form-section-title">Profile Details</h3>
+
+                        <label class="form-group" for="username">
+                            <span class="field-label">Username / Full Name</span>
+                            <input type="text" id="username" name="username" required placeholder="Enter username">
+                        </label>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="btnSave">
+                                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                                <span>Save Changes</span>
+                            </button>
+                        </div>
+                    </form>
+                </article>
+            </main>
+        </div>
+    </div>
 
     <script type="module" src="js/utils/navigation.js"></script>
     <script type="module" src="js/auth/auth.js"></script>

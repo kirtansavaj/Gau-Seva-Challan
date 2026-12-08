@@ -2,7 +2,7 @@ import { authApi } from '../api/challanApi.js';
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
-    toast.innerHTML = type === 'success' 
+    toast.innerHTML = type === 'success'
         ? `<i class='bx bx-check-circle'></i> ${message}`
         : `<i class='bx bx-error-circle'></i> ${message}`;
     toast.className = `toast ${type}`;
@@ -16,20 +16,46 @@ function showToast(message, type = 'success') {
 document.addEventListener('DOMContentLoaded', () => {
     // If already logged in, redirect to dashboard
     if (localStorage.getItem('token')) {
-        window.location.href = 'index.html';
+        window.location.href = '/dashboard';
         return;
     }
 
     const loginForm = document.getElementById('loginForm');
     const errorMessage = document.getElementById('loginError');
+    const errorText = document.getElementById('loginErrorText');
     const loginBtn = document.querySelector('.login-btn');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+    const passwordInput = document.getElementById('password');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+
+    if (togglePasswordBtn && togglePasswordIcon && passwordInput) {
+        togglePasswordBtn.addEventListener('click', () => {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                togglePasswordIcon.textContent = 'visibility_off';
+                togglePasswordBtn.setAttribute('aria-label', 'Hide password');
+            } else {
+                passwordInput.type = 'password';
+                togglePasswordIcon.textContent = 'visibility';
+                togglePasswordBtn.setAttribute('aria-label', 'Show password');
+            }
+        });
+    }
+
+    if (forgotPasswordLink) {
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast('Please contact the Trust Administrator to reset your password.', 'success');
+        });
+    }
 
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('password').value;
-        
+        const password = passwordInput.value;
+
         if (!username || !password) return;
 
         // Visual feedback
@@ -44,17 +70,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await authApi.login(username, password);
 
             if (data.success) {
-                // Store token and redirect
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('adminUsername', data.admin.username);
                 showToast('User login successful', 'success');
                 setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 1000); // Give time for toast to be seen before redirecting
+                    window.location.href = '/dashboard';
+                }, 1000);
             } else {
                 throw new Error('Wrong credentials');
             }
         } catch (error) {
+            if (errorMessage && errorText) {
+                errorText.textContent = error.message || 'Invalid credentials';
+                errorMessage.classList.remove('hidden');
+            }
             showToast(error.message, 'error');
         } finally {
             loginBtn.innerHTML = originalBtnText;
