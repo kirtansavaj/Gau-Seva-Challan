@@ -1,4 +1,5 @@
 import { challanApi } from '../api/challanApi.js';
+import { getStoredUsername } from '../auth/auth.js';
 import { viewReceipt, shareReceipt, downloadReceipt } from '../receiptAPI.js';
 
 let currentPage = 1;
@@ -17,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initAdminProfile() {
-    const adminUsername = localStorage.getItem('adminUsername') || 'Admin';
+    const adminUsername = getStoredUsername();
     const nameEl = document.getElementById('sidebarAdminName');
     const avatarEl = document.getElementById('headerAdminAvatar');
     if (nameEl) nameEl.textContent = adminUsername;
@@ -48,7 +49,8 @@ function escapeHtml(str) {
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
-    toast.textContent = message;
+    const iconName = type === 'success' ? 'check_circle' : 'error';
+    toast.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${iconName}</span><span>${escapeHtml(message)}</span>`;
     toast.className = `toast ${type}`;
     toast.classList.remove('hidden');
 
@@ -81,9 +83,9 @@ async function loadHistoryData() {
         } else if (data && !data.success) {
             showToast(data.message || 'Failed to load history', 'error');
             const tbody = document.getElementById('historyTableBody');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center empty-cell">Error loading data.</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center empty-cell">Error loading data</td></tr>';
             const mobileList = document.getElementById('historyMobileList');
-            if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">Error loading data.</div>';
+            if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">Error loading data</div>';
         }
     } catch (error) {
         showToast('Failed to load history', 'error');
@@ -102,10 +104,10 @@ function renderActionButtons(d) {
             <button type="button" class="action-btn" onclick="window.downloadReceipt('${id}')" aria-label="Download slip ${safeChallan}" title="Download PDF">
                 <span class="material-symbols-outlined">download</span>
             </button>
-            <button type="button" class="action-btn share-btn" onclick="window.shareReceipt('${id}')" aria-label="Share slip ${safeChallan}" title="Share Receipt">
+            <button type="button" class="action-btn share-btn" onclick="window.shareReceipt('${id}')" aria-label="Share slip ${safeChallan}" title="Share receipt">
                 <span class="material-symbols-outlined">share</span>
             </button>
-            <button type="button" class="action-btn delete-btn" onclick="window.deleteChallan('${id}')" aria-label="Delete slip ${safeChallan}" title="Delete Challan">
+            <button type="button" class="action-btn delete-btn" onclick="window.deleteChallan('${id}')" aria-label="Delete slip ${safeChallan}" title="Delete challan">
                 <span class="material-symbols-outlined">delete</span>
             </button>
         </div>
@@ -132,8 +134,8 @@ function renderHistoryTable(donations) {
     if (mobileList) mobileList.innerHTML = '';
 
     if (donations.length === 0) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center empty-cell">No donations found.</td></tr>';
-        if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">No donations found.</div>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center empty-cell">No donations found</td></tr>';
+        if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">No donations found</div>';
         return;
     }
 
@@ -219,12 +221,12 @@ function initSearch() {
             currentSearchQuery = e.target.value.trim();
             currentPage = 1;
             loadHistoryData();
-        }, 500);
+        }, 400);
     });
 }
 
 async function deleteChallan(id) {
-    if (!confirm('Are you sure you want to delete this challan? This action cannot be undone.')) {
+    if (!confirm('Delete this challan? This action cannot be undone.')) {
         return;
     }
 
@@ -232,7 +234,7 @@ async function deleteChallan(id) {
         const data = await challanApi.deleteChallan(id);
 
         if (data.success) {
-            showToast('Challan deleted successfully');
+            showToast('Challan deleted');
             loadHistoryData();
         } else {
             showToast(data.message || 'Failed to delete', 'error');

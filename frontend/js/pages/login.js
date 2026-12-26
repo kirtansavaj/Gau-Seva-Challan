@@ -1,11 +1,11 @@
 import { authApi } from '../api/challanApi.js';
 import { API_URL } from '../config.js';
+import { getStoredToken, setAuthSession } from '../auth/auth.js';
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
-    toast.innerHTML = type === 'success'
-        ? `<i class='bx bx-check-circle'></i> ${message}`
-        : `<i class='bx bx-error-circle'></i> ${message}`;
+    const iconName = type === 'success' ? 'check_circle' : 'error';
+    toast.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${iconName}</span><span>${message}</span>`;
     toast.className = `toast ${type}`;
     toast.classList.remove('hidden');
 
@@ -15,13 +15,12 @@ function showToast(message, type = 'success') {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // If already logged in, redirect to dashboard
-    if (localStorage.getItem('token')) {
+    if (getStoredToken()) {
         window.location.href = '/dashboard';
         return;
     }
 
-    // Wake up Render backend in the background while user types credentials
+    // Wake up Render backend in the background while user enters credentials
     const healthUrl = API_URL.replace(/\/api\/?$/, '/');
     fetch(healthUrl, { method: 'GET' }).catch(() => {});
 
@@ -32,7 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const togglePasswordBtn = document.getElementById('togglePasswordBtn');
     const togglePasswordIcon = document.getElementById('togglePasswordIcon');
     const passwordInput = document.getElementById('password');
-    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+    const resetHelpNote = document.getElementById('resetHelpNote');
+    const rememberMe = document.getElementById('rememberMe');
 
     if (togglePasswordBtn && togglePasswordIcon && passwordInput) {
         togglePasswordBtn.addEventListener('click', () => {
@@ -48,10 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (forgotPasswordLink) {
-        forgotPasswordLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast('Please contact the Trust Administrator to reset your password.', 'success');
+    if (forgotPasswordBtn && resetHelpNote) {
+        forgotPasswordBtn.addEventListener('click', () => {
+            resetHelpNote.classList.toggle('hidden');
         });
     }
 
@@ -63,9 +63,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!username || !password) return;
 
-        // Visual feedback
         const originalBtnText = loginBtn.innerHTML;
-        loginBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Signing in...';
+        loginBtn.innerHTML = '<span>Signing in</span>';
         loginBtn.disabled = true;
         if (errorMessage) {
             errorMessage.classList.add('hidden');
@@ -75,19 +74,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await authApi.login(username, password);
 
             if (data.success) {
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('adminUsername', data.admin.username);
-                showToast('User login successful', 'success');
+                const keepSignedIn = rememberMe ? rememberMe.checked : true;
+                setAuthSession(data.token, data.admin.username, keepSignedIn);
                 window.location.href = '/dashboard';
             } else {
-                throw new Error('Wrong credentials');
+                throw new Error('Invalid credentials');
             }
         } catch (error) {
             if (errorMessage && errorText) {
                 errorText.textContent = error.message || 'Invalid credentials';
                 errorMessage.classList.remove('hidden');
             }
-            showToast(error.message, 'error');
+            showToast(error.message || 'Invalid credentials', 'error');
         } finally {
             loginBtn.innerHTML = originalBtnText;
             loginBtn.disabled = false;

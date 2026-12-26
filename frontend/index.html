@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard — Vaishnav Gau Seva Trust</title>
+    <title>Donation Overview — Vaishnav Gau Seva Trust</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/app-shell.css">
     <link rel="stylesheet" href="./css/dashboard.css">
 </head>
 <body>
@@ -67,9 +67,9 @@
                         <span class="material-symbols-outlined">menu</span>
                     </button>
                     <label class="search-bar" for="searchInput">
-                        <span class="sr-only">Search by Challan, Name, Mobile</span>
+                        <span class="sr-only">Search challan, donor, or mobile</span>
                         <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
-                        <input type="search" id="searchInput" placeholder="Search by Challan, Name, Mobile...">
+                        <input type="search" id="searchInput" placeholder="Search challan, donor, or mobile">
                     </label>
                 </div>
 
@@ -84,8 +84,8 @@
             <main class="main-content">
                 <section class="overview-header">
                     <div class="overview-copy">
-                        <h1>Overview</h1>
-                        <p>Welcome back! Here's what's happening today.</p>
+                        <h1>Donation Overview</h1>
+                        <p>Collection summary and recent challans for Vaishnav Gau Seva Trust</p>
                     </div>
                     <a href="/new-challan" class="btn-primary">
                         <span class="material-symbols-outlined" aria-hidden="true">add</span>
@@ -98,44 +98,38 @@
                 <!-- 4 Metric Cards -->
                 <section aria-label="Collection metrics" class="stats-grid">
                     <article class="stat-card">
-                        <div class="stat-info">
-                            <span class="stat-label">Today's Collection</span>
-                            <span class="stat-value" id="todayTotal">₹ 0</span>
-                        </div>
-                        <div class="stat-icon icon-warm">
-                            <span class="material-symbols-outlined" aria-hidden="true">currency_rupee</span>
-                        </div>
+                        <span class="stat-label">Today's collection</span>
+                        <span class="stat-value" id="todayTotal">₹ 0</span>
+                        <span class="stat-meta" id="todayMeta">Recent receipts today</span>
                     </article>
 
                     <article class="stat-card">
-                        <div class="stat-info">
-                            <span class="stat-label">Monthly Collection</span>
-                            <span class="stat-value" id="monthTotal">₹ 0</span>
-                        </div>
-                        <div class="stat-icon icon-sage">
-                            <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-                        </div>
+                        <span class="stat-label">Monthly collection</span>
+                        <span class="stat-value" id="monthTotal">₹ 0</span>
+                        <span class="stat-meta" id="monthMeta">Current month</span>
+                    </article>
+
+                    <article class="stat-card stat-card-accent">
+                        <span class="stat-label">Recent total</span>
+                        <span class="stat-value value-primary" id="allTimeTotal">₹ 0</span>
+                        <span class="stat-meta">Latest 10 challans</span>
                     </article>
 
                     <article class="stat-card">
-                        <div class="stat-info">
-                            <span class="stat-label">Total Donations</span>
-                            <span class="stat-value value-primary" id="allTimeTotal">₹ 0</span>
-                        </div>
-                        <div class="stat-icon icon-dark">
-                            <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
-                        </div>
+                        <span class="stat-label">Total receipts</span>
+                        <span class="stat-value" id="receiptCount">0</span>
+                        <span class="stat-meta">Issued to date</span>
                     </article>
+                </section>
 
-                    <article class="stat-card">
-                        <div class="stat-info">
-                            <span class="stat-label">Receipts Generated</span>
-                            <span class="stat-value" id="receiptCount">0</span>
-                        </div>
-                        <div class="stat-icon icon-warm">
-                            <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
-                        </div>
-                    </article>
+                <!-- Payment Mode Share Bar (Moment) -->
+                <section aria-label="Collection by payment mode" class="mode-share-card">
+                    <div class="mode-share-header">
+                        <h2>Recent Collection by Mode</h2>
+                        <span class="mode-share-total" id="modeShareSummary">Latest 10 challans</span>
+                    </div>
+                    <div class="mode-bar" id="modeBar" role="img" aria-label="Payment mode distribution"></div>
+                    <div class="mode-legend" id="modeLegend"></div>
                 </section>
 
                 <!-- Recent Donations Section -->
@@ -151,15 +145,15 @@
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Challan No</th>
+                                        <th scope="col">Challan no</th>
                                         <th scope="col">Date</th>
-                                        <th scope="col">Donor Name</th>
+                                        <th scope="col">Donor name</th>
                                         <th scope="col" class="text-right">Amount</th>
                                         <th scope="col" class="text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="recentDonationsTable">
-                                    <tr><td colspan="5" class="text-center empty-cell">Loading...</td></tr>
+                                    <tr><td colspan="5" class="text-center empty-cell">Loading</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -167,7 +161,7 @@
 
                     <!-- Mobile Card List View -->
                     <div id="donationsMobileList" class="mobile-donations-list">
-                        <div class="mobile-empty-card">Loading...</div>
+                        <div class="mobile-empty-card">Loading</div>
                     </div>
                 </section>
             </main>

@@ -1,5 +1,13 @@
 import { challanApi } from '../api/challanApi.js';
+import { getStoredUsername } from '../auth/auth.js';
 import { viewReceipt, shareReceipt, downloadReceipt } from '../receiptAPI.js';
+
+const MODE_COLORS = {
+    'Cash': '#14332B',
+    'UPI': '#B45309',
+    'Bank Transfer': '#7B7266',
+    'Cheque': '#C9BFB0'
+};
 
 document.addEventListener('DOMContentLoaded', () => {
     initAdminProfile();
@@ -9,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initAdminProfile() {
-    const adminUsername = localStorage.getItem('adminUsername') || 'Admin';
+    const adminUsername = getStoredUsername();
     const nameEl = document.getElementById('sidebarAdminName');
     const avatarEl = document.getElementById('headerAdminAvatar');
     if (nameEl) nameEl.textContent = adminUsername;
@@ -40,7 +48,8 @@ function escapeHtml(str) {
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
-    toast.textContent = message;
+    const iconName = type === 'success' ? 'check_circle' : 'error';
+    toast.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${iconName}</span><span>${escapeHtml(message)}</span>`;
     toast.className = `toast ${type}`;
     toast.classList.remove('hidden');
 
@@ -54,14 +63,17 @@ async function loadDashboardData(searchQuery = '') {
         const data = await challanApi.getDashboardData(searchQuery);
 
         if (data && data.success) {
-            updateDashboardStats(data.data.donations);
-            renderDonationsTable(data.data.donations);
+            const donations = data.data.donations || [];
+            const totalReceipts = data.data.total ?? donations.length;
+            updateDashboardStats(donations, totalReceipts);
+            renderModeBreakdown(donations);
+            renderDonationsTable(donations);
         } else if (data && !data.success) {
             showToast(data.message || 'Failed to load data', 'error');
             const tbody = document.getElementById('recentDonationsTable');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center empty-cell">Error loading data.</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center empty-cell">Error loading data</td></tr>';
             const mobileList = document.getElementById('donationsMobileList');
-            if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">Error loading data.</div>';
+            if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">Error loading data</div>';
         }
     } catch (error) {
         showToast('Failed to load data', 'error');
@@ -69,10 +81,12 @@ async function loadDashboardData(searchQuery = '') {
     }
 }
 
-function updateDashboardStats(donations) {
+function updateDashboardStats(donations, totalReceipts) {
     let todayTotal = 0;
     let monthTotal = 0;
-    let allTimeTotal = 0;
+    let recentTotal = 0;
+    let todayCount = 0;
+    let monthCount = 0;
 
     const today = new Date();
     const currentMonth = today.getMonth();
@@ -80,21 +94,79 @@ function updateDashboardStats(donations) {
 
     donations.forEach(d => {
         const date = new Date(d.receiptDate);
-        allTimeTotal += d.amount;
+        recentTotal += d.amount;
 
         if (date.getMonth() === currentMonth && date.getFullYear() === currentYear) {
             monthTotal += d.amount;
+            monthCount += 1;
         }
 
         if (date.toDateString() === today.toDateString()) {
             todayTotal += d.amount;
+            todayCount += 1;
         }
     });
 
     document.getElementById('todayTotal').textContent = `₹ ${todayTotal.toLocaleString('en-IN')}`;
     document.getElementById('monthTotal').textContent = `₹ ${monthTotal.toLocaleString('en-IN')}`;
-    document.getElementById('allTimeTotal').textContent = `₹ ${allTimeTotal.toLocaleString('en-IN')}`;
-    document.getElementById('receiptCount').textContent = donations.length;
+    document.getElementById('allTimeTotal').textContent = `₹ ${recentTotal.toLocaleString('en-IN')}`;
+    document.getElementById('receiptCount').textContent = totalReceipts.toLocaleString('en-IN');
+
+    const todayMeta = document.getElementById('todayMeta');
+    const monthMeta = document.getElementById('monthMeta');
+    if (todayMeta) todayMeta.textContent = `${todayCount} ${todayCount === 1 ? 'challan' : 'challans'} today`;
+    if (monthMeta) monthMeta.textContent = `${monthCount} in recent batch`;
+}
+
+function renderModeBreakdown(donations) {
+    const barEl = document.getElementById('modeBar');
+    const legendEl = document.getElementById('modeLegend');
+    const summaryEl = document.getElementById('modeShareSummary');
+    if (!barEl || !legendEl) return;
+
+    const totals = {};
+    let grandTotal = 0;
+
+    donations.forEach(d => {
+        const mode = d.paymentMode || 'Cash';
+        const amt = Number(d.amount || 0);
+        totals[mode] = (totals[mode] || 0) + amt;
+        grandTotal += amt;
+    });
+
+    barEl.innerHTML = '';
+    legendEl.innerHTML = '';
+
+    if (grandTotal === 0) {
+        if (summaryEl) summaryEl.textContent = 'No donations in view';
+        return;
+    }
+
+    if (summaryEl) {
+        summaryEl.textContent = `₹ ${grandTotal.toLocaleString('en-IN')} across ${donations.length} ${donations.length === 1 ? 'challan' : 'challans'}`;
+    }
+
+    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    entries.forEach(([mode, amt]) => {
+        const pct = Math.max(4, Math.round((amt / grandTotal) * 100));
+        const color = MODE_COLORS[mode] || '#7B7266';
+
+        const seg = document.createElement('div');
+        seg.className = 'mode-bar-segment';
+        seg.style.width = `${pct}%`;
+        seg.style.backgroundColor = color;
+        seg.title = `${mode}: ₹ ${amt.toLocaleString('en-IN')} (${Math.round((amt / grandTotal) * 100)}%)`;
+        barEl.appendChild(seg);
+
+        const item = document.createElement('div');
+        item.className = 'mode-legend-item';
+        item.innerHTML = `
+            <span class="mode-dot" style="background-color: ${color};"></span>
+            <span>${escapeHtml(mode)}</span>
+            <span class="mode-legend-amount">₹ ${amt.toLocaleString('en-IN')}</span>
+        `;
+        legendEl.appendChild(item);
+    });
 }
 
 function renderActionButtons(d) {
@@ -108,10 +180,10 @@ function renderActionButtons(d) {
             <button type="button" class="action-btn" onclick="window.downloadReceipt('${id}')" aria-label="Download slip ${safeChallan}" title="Download PDF">
                 <span class="material-symbols-outlined">download</span>
             </button>
-            <button type="button" class="action-btn share-btn" onclick="window.shareReceipt('${id}')" aria-label="Share slip ${safeChallan}" title="Share Receipt">
+            <button type="button" class="action-btn share-btn" onclick="window.shareReceipt('${id}')" aria-label="Share slip ${safeChallan}" title="Share receipt">
                 <span class="material-symbols-outlined">share</span>
             </button>
-            <button type="button" class="action-btn delete-btn" onclick="window.deleteChallan('${id}')" aria-label="Delete slip ${safeChallan}" title="Delete Challan">
+            <button type="button" class="action-btn delete-btn" onclick="window.deleteChallan('${id}')" aria-label="Delete slip ${safeChallan}" title="Delete challan">
                 <span class="material-symbols-outlined">delete</span>
             </button>
         </div>
@@ -125,8 +197,8 @@ function renderDonationsTable(donations) {
     if (mobileList) mobileList.innerHTML = '';
 
     if (donations.length === 0) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center empty-cell">No donations found.</td></tr>';
-        if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">No donations found.</div>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center empty-cell">No donations found</td></tr>';
+        if (mobileList) mobileList.innerHTML = '<div class="mobile-empty-card">No donations found</div>';
         return;
     }
 
@@ -180,12 +252,12 @@ function initSearch() {
         clearTimeout(timeout);
         timeout = setTimeout(() => {
             loadDashboardData(e.target.value);
-        }, 500);
+        }, 400);
     });
 }
 
 async function deleteChallan(id) {
-    if (!confirm('Are you sure you want to delete this challan? This action cannot be undone.')) {
+    if (!confirm('Delete this challan? This action cannot be undone.')) {
         return;
     }
 
@@ -193,7 +265,7 @@ async function deleteChallan(id) {
         const data = await challanApi.deleteChallan(id);
 
         if (data.success) {
-            showToast('Challan deleted successfully');
+            showToast('Challan deleted');
             loadDashboardData();
         } else {
             showToast(data.message || 'Failed to delete', 'error');

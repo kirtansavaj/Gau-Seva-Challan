@@ -6,9 +6,9 @@
     <title>Donation History — Vaishnav Gau Seva Trust</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/app-shell.css">
     <link rel="stylesheet" href="./css/history.css">
 </head>
 <body>
@@ -67,9 +67,9 @@
                         <span class="material-symbols-outlined">menu</span>
                     </button>
                     <label class="search-bar" for="searchInput">
-                        <span class="sr-only">Search by Challan, Name, Mobile</span>
+                        <span class="sr-only">Search challan, donor, or mobile</span>
                         <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
-                        <input type="search" id="searchInput" placeholder="Search by Challan, Name, Mobile...">
+                        <input type="search" id="searchInput" placeholder="Search challan, donor, or mobile">
                     </label>
                 </div>
 
@@ -85,7 +85,7 @@
                 <section class="page-heading-row">
                     <div class="page-heading">
                         <h1>Donation History</h1>
-                        <p>View and manage all generated challans.</p>
+                        <p>All recorded donation challans and receipts</p>
                     </div>
                     <a href="/new-challan" class="btn-primary">
                         <span class="material-symbols-outlined" aria-hidden="true">add</span>
@@ -98,7 +98,7 @@
                 <!-- Mode Filter Strip -->
                 <section class="filter-strip">
                     <div class="mode-filter-group" role="group" aria-label="Filter by payment mode">
-                        <button type="button" data-mode-filter="All" class="mode-chip active">All Modes</button>
+                        <button type="button" data-mode-filter="All" class="mode-chip active">All modes</button>
                         <button type="button" data-mode-filter="Cash" class="mode-chip">Cash</button>
                         <button type="button" data-mode-filter="UPI" class="mode-chip">UPI</button>
                         <button type="button" data-mode-filter="Bank Transfer" class="mode-chip">Bank Transfer</button>
@@ -113,9 +113,9 @@
                         <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Challan No</th>
+                                    <th scope="col">Challan no</th>
                                     <th scope="col">Date</th>
-                                    <th scope="col">Donor Name</th>
+                                    <th scope="col">Donor name</th>
                                     <th scope="col">Mobile</th>
                                     <th scope="col" class="text-right">Amount</th>
                                     <th scope="col">Mode</th>
@@ -123,7 +123,7 @@
                                 </tr>
                             </thead>
                             <tbody id="historyTableBody">
-                                <tr><td colspan="7" class="text-center empty-cell">Loading...</td></tr>
+                                <tr><td colspan="7" class="text-center empty-cell">Loading</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -131,7 +131,7 @@
 
                 <!-- Mobile Card List View -->
                 <div id="historyMobileList" class="mobile-history-list">
-                    <div class="mobile-empty-card">Loading...</div>
+                    <div class="mobile-empty-card">Loading</div>
                 </div>
 
                 <!-- Pagination -->

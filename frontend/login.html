@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In — Vaishnav Gau Seva Trust Dashboard</title>
+    <title>Staff Sign In — Vaishnav Gau Seva Trust</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/login.css">
 </head>
 <body>
@@ -21,7 +20,7 @@
                         <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust Emblem" class="brand-emblem">
                     </div>
                     <div>
-                        <p class="brand-eyebrow">Gau Seva Parivar • Surat</p>
+                        <p class="brand-eyebrow">Surat Trust Ledger</p>
                         <p class="brand-title">Vaishnav Gau Seva Trust</p>
                     </div>
                 </div>
@@ -52,8 +51,8 @@
                         <img src="./images/trust-emblem.png" alt="Vaishnav Gau Seva Trust" class="card-emblem">
                     </div>
                     <div class="login-heading">
-                        <h1>Welcome Back</h1>
-                        <p>Sign in to manage Vaishnav Gau Seva Trust Dashboard</p>
+                        <h1>Staff Sign In</h1>
+                        <p>Sign in to issue donation slips and manage donor records</p>
                     </div>
                 </header>
 
@@ -62,18 +61,18 @@
                         <span class="field-label">Username or Email</span>
                         <div class="input-with-icon">
                             <span class="material-symbols-outlined input-icon" aria-hidden="true">person</span>
-                            <input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter your username">
+                            <input type="text" id="username" name="username" required autocomplete="username" placeholder="Username or email">
                         </div>
                     </label>
 
                     <div class="field-group">
                         <div class="field-label-row">
                             <label class="field-label" for="password">Password</label>
-                            <a href="#forgot-password" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
+                            <button type="button" id="forgotPasswordBtn" class="forgot-link">Need reset help?</button>
                         </div>
                         <div class="input-with-icon">
                             <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
-                            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="has-trailing-btn">
+                            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Password" class="has-trailing-btn">
                             <button type="button" id="togglePasswordBtn" class="toggle-password-btn" aria-label="Show password">
                                 <span id="togglePasswordIcon" class="material-symbols-outlined">visibility</span>
                             </button>
@@ -87,19 +86,23 @@
                         </label>
                     </div>
 
+                    <p id="resetHelpNote" class="help-note hidden" role="status">
+                        Contact the trust administrator to reset your account password
+                    </p>
+
                     <div id="loginError" class="error-message hidden" role="alert">
-                        <i class='bx bx-error-circle'></i>
+                        <span class="material-symbols-outlined" aria-hidden="true">error</span>
                         <span id="loginErrorText">Invalid credentials</span>
                     </div>
 
                     <button type="submit" class="login-btn" id="btnLogin">
-                        <span>Sign In to Dashboard</span>
-                        <span class="material-symbols-outlined btn-arrow" aria-hidden="true">arrow_forward</span>
+                        <span>Sign in to dashboard</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                     </button>
                 </form>
 
                 <footer class="card-footer">
-                    <p>Authorized Trust Staff &amp; Volunteers Only</p>
+                    <p>Authorized trust staff and volunteers only</p>
                 </footer>
             </article>
         </main>

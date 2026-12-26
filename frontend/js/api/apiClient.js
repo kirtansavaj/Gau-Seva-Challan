@@ -1,5 +1,5 @@
 import { API_URL } from '../config.js';
-import { getAuthHeaders } from '../auth/auth.js';
+import { getAuthHeaders, clearAuthSession } from '../auth/auth.js';
 
 /**
  * Core API Client
@@ -32,8 +32,7 @@ export async function fetchApi(endpoint, options = {}) {
         if (response.status === 401) {
             // Don't redirect if we are already doing a login request
             if (!endpoint.includes('/auth/login')) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('adminUsername');
+                clearAuthSession();
                 window.location.href = '/login';
                 return;
             }

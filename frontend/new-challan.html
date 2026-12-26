@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create New Challan — Vaishnav Gau Seva Trust</title>
+    <title>New Challan — Vaishnav Gau Seva Trust</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/app-shell.css">
     <link rel="stylesheet" href="./css/new-challan.css">
 </head>
 <body>
@@ -66,7 +66,7 @@
                     <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
                         <span class="material-symbols-outlined">menu</span>
                     </button>
-                    <span class="header-context">Challan Entry • Digital Donation Slip</span>
+                    <span class="header-context">Challan entry</span>
                 </div>
 
                 <div class="header-right">
@@ -77,10 +77,10 @@
                 </div>
             </header>
 
-            <main class="main-content">
+            <main class="main-content challan-main">
                 <section class="page-heading">
                     <h1>Create New Challan</h1>
-                    <p>Enter donor and Gau Seva details to issue an official digital donation slip.</p>
+                    <p>Enter donor and donation details to issue a digital slip</p>
                 </section>
 
                 <div id="toast" class="toast hidden"></div>
@@ -91,7 +91,7 @@
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <div class="label-row">
-                                    <label for="donorNameFirst" class="field-label">Donor Name(s) <span class="required">*</span></label>
+                                    <label for="donorNameFirst" class="field-label">Donor name(s) <span class="required">*</span></label>
                                     <button type="button" id="addDonorBtn" class="add-donor-btn" aria-label="Add another donor name">
                                         <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
                                         <span>Add donor</span>
@@ -99,13 +99,13 @@
                                 </div>
                                 <div id="donorNamesContainer" class="donor-names-stack">
                                     <div class="donor-name-input-group">
-                                        <input type="text" id="donorNameFirst" class="donorNameInput" required minlength="3" placeholder="Enter full name">
+                                        <input type="text" id="donorNameFirst" class="donorNameInput" required minlength="3" placeholder="Full name">
                                     </div>
                                 </div>
                             </div>
 
                             <label class="form-group" for="mobile">
-                                <span class="field-label">Mobile Number <span class="required">*</span></span>
+                                <span class="field-label">Mobile number <span class="required">*</span></span>
                                 <input type="tel" id="mobile" name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number" class="mono-input">
                             </label>
                         </div>
@@ -113,7 +113,7 @@
                         <!-- Row 2: Address -->
                         <label class="form-group" for="address">
                             <span class="field-label">Address</span>
-                            <textarea id="address" name="address" rows="3" placeholder="Enter complete address"></textarea>
+                            <textarea id="address" name="address" rows="3" placeholder="Address"></textarea>
                         </label>
 
                         <!-- Row 3: Amount & Payment Mode -->
@@ -127,7 +127,7 @@
                             </label>
 
                             <label class="form-group" for="paymentMode">
-                                <span class="field-label">Payment Mode <span class="required">*</span></span>
+                                <span class="field-label">Payment mode <span class="required">*</span></span>
                                 <select id="paymentMode" name="paymentMode" required>
                                     <option value="Cash" selected>Cash</option>
                                     <option value="UPI">UPI</option>
@@ -140,9 +140,9 @@
                         <!-- Row 4: Donation For, Collected By, Remarks -->
                         <div class="form-grid-3">
                             <label class="form-group" for="donationFor">
-                                <span class="field-label">Donation For (Purpose) <span class="required">*</span></span>
+                                <span class="field-label">Donation purpose <span class="required">*</span></span>
                                 <select id="donationFor" name="donationFor" required>
-                                    <option value="" disabled selected>Select Purpose</option>
+                                    <option value="" disabled selected>Select purpose</option>
                                     <option value="Gau Grass">Gau Grass</option>
                                     <option value="Ganga Swarupa Baheno Kit Sahay">Ganga Swarupa Baheno Kit Sahay</option>
                                     <option value="Gaushala Shelter">Gaushala Shelter</option>
@@ -153,22 +153,22 @@
                             </label>
 
                             <label class="form-group" for="collectedBy">
-                                <span class="field-label">Collected By <span class="required">*</span></span>
-                                <input type="text" id="collectedBy" name="collectedBy" required placeholder="Enter collector name">
+                                <span class="field-label">Collected by <span class="required">*</span></span>
+                                <input type="text" id="collectedBy" name="collectedBy" required placeholder="Collector name">
                             </label>
 
                             <label class="form-group" for="remarks">
                                 <span class="field-label">Remarks</span>
-                                <input type="text" id="remarks" name="remarks" placeholder="Optional notes">
+                                <input type="text" id="remarks" name="remarks" placeholder="Optional note">
                             </label>
                         </div>
 
                         <!-- Action Buttons -->
                         <div class="form-actions">
-                            <button type="button" class="btn-secondary" id="btnReset">Reset Form</button>
+                            <button type="button" class="btn-secondary" id="btnReset">Reset</button>
                             <button type="submit" class="btn-primary" id="btnSave">
                                 <span class="material-symbols-outlined" aria-hidden="true">save</span>
-                                <span>Save Challan</span>
+                                <span>Save challan</span>
                             </button>
                         </div>
                     </form>
@@ -186,17 +186,15 @@
             <div class="modal-success-badge">
                 <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
             </div>
-            <h2 id="modalTitle">Challan Generated!</h2>
-            <p class="modal-subtitle">The donation has been recorded successfully.</p>
+            <h2 id="modalTitle">Challan Generated</h2>
+            <p class="modal-subtitle">Donation recorded and receipt ready</p>
 
-            <div class="receipt-preview" id="receiptPreviewData">
-                <!-- details inserted here -->
-            </div>
+            <div class="receipt-preview" id="receiptPreviewData"></div>
 
             <div class="modal-actions">
                 <button type="button" class="btn-secondary" id="btnViewPdf">
                     <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                    <span>View Receipt</span>
+                    <span>View receipt</span>
                 </button>
                 <button type="button" class="btn-secondary" id="btnDownloadPdf">
                     <span class="material-symbols-outlined" aria-hidden="true">download</span>
@@ -204,7 +202,7 @@
                 </button>
                 <button type="button" class="btn-secondary" id="btnSharePdf">
                     <span class="material-symbols-outlined" aria-hidden="true">share</span>
-                    <span>Share Receipt</span>
+                    <span>Share receipt</span>
                 </button>
                 <button type="button" class="btn-primary close-modal-btn">Done</button>
             </div>

@@ -6,9 +6,9 @@
     <title>Admin Profile — Vaishnav Gau Seva Trust</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/app-shell.css">
     <link rel="stylesheet" href="./css/profile.css">
 </head>
 <body>
@@ -66,7 +66,7 @@
                     <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Navigation Menu">
                         <span class="material-symbols-outlined">menu</span>
                     </button>
-                    <span class="header-context">Account Settings • Vaishnav Gau Seva Trust</span>
+                    <span class="header-context">Account settings</span>
                 </div>
 
                 <div class="header-right">
@@ -77,10 +77,10 @@
                 </div>
             </header>
 
-            <main class="main-content">
+            <main class="main-content profile-main">
                 <section class="page-heading">
                     <h1>Admin Profile</h1>
-                    <p>Manage your administrator account details and trust access.</p>
+                    <p>Manage your administrator username and trust access</p>
                 </section>
 
                 <div id="toast" class="toast hidden"></div>
@@ -92,26 +92,24 @@
                             <div class="large-avatar" id="largeAvatar">A</div>
                             <div class="identity-text">
                                 <h2 id="displayUsername">Admin</h2>
-                                <p id="displayAdminEmail">admin@gauseva.com</p>
+                                <p>Trust Administrator — Vaishnav Gau Seva Trust</p>
                             </div>
                         </div>
-
-                        <span class="role-badge">Trust Administrator</span>
                     </div>
 
                     <!-- Profile Details Form -->
                     <form id="profileForm" class="profile-form">
-                        <h3 class="form-section-title">Profile Details</h3>
+                        <h3 class="form-section-title">Profile details</h3>
 
                         <label class="form-group" for="username">
-                            <span class="field-label">Username / Full Name</span>
-                            <input type="text" id="username" name="username" required placeholder="Enter username">
+                            <span class="field-label">Username or full name</span>
+                            <input type="text" id="username" name="username" required placeholder="Username">
                         </label>
 
                         <div class="form-actions">
                             <button type="submit" class="btn-primary" id="btnSave">
                                 <span class="material-symbols-outlined" aria-hidden="true">save</span>
-                                <span>Save Changes</span>
+                                <span>Save changes</span>
                             </button>
                         </div>
                     </form>

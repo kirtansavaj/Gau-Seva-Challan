@@ -1,4 +1,5 @@
 import { authApi } from '../api/challanApi.js';
+import { getStoredUsername, updateStoredUsername } from '../auth/auth.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initSidebarClose();
@@ -18,9 +19,19 @@ function initSidebarClose() {
     });
 }
 
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
-    toast.textContent = message;
+    const iconName = type === 'success' ? 'check_circle' : 'error';
+    toast.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${iconName}</span><span>${escapeHtml(message)}</span>`;
     toast.className = `toast ${type}`;
     toast.classList.remove('hidden');
 
@@ -30,9 +41,8 @@ function showToast(message, type = 'success') {
 }
 
 function initProfile() {
-    const adminUsername = localStorage.getItem('adminUsername') || 'Admin';
+    const adminUsername = getStoredUsername();
 
-    // Fill current data
     document.getElementById('displayUsername').textContent = adminUsername;
     document.getElementById('username').value = adminUsername;
 
@@ -50,7 +60,7 @@ function initProfile() {
         const btnSave = document.getElementById('btnSave');
         const originalHtml = btnSave.innerHTML;
         btnSave.disabled = true;
-        btnSave.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i><span>Saving...</span>';
+        btnSave.innerHTML = '<span>Saving</span>';
 
         const username = document.getElementById('username').value.trim();
 
@@ -58,9 +68,9 @@ function initProfile() {
             const result = await authApi.updateProfile(username);
 
             if (result.success) {
-                showToast('Profile updated successfully!');
+                showToast('Profile updated');
 
-                localStorage.setItem('adminUsername', result.admin.username);
+                updateStoredUsername(result.admin.username);
                 document.getElementById('displayUsername').textContent = result.admin.username;
 
                 sidebars.forEach(el => { el.textContent = result.admin.username; });
