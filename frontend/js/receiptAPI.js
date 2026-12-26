@@ -9,7 +9,16 @@ export async function fetchReceiptBlob(id) {
     });
 
     if (!response.ok) {
-        throw new Error('Failed to generate receipt');
+        let serverMsg = `Failed to generate receipt (${response.status})`;
+        try {
+            const errBody = await response.json();
+            if (errBody?.error || errBody?.message) {
+                serverMsg = errBody.error || errBody.message;
+            }
+        } catch (_) {
+            // Keep HTTP status message when response is not JSON
+        }
+        throw new Error(serverMsg);
     }
 
     // Extract filename from Content-Disposition header if possible

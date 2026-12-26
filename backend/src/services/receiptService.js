@@ -144,12 +144,21 @@ function ensureFontkitNullAnchorGuard(doc) {
         const gpos = doc._font?.font?._layoutEngine?.engine?.GPOSProcessor;
         if (gpos) {
             const proto = Object.getPrototypeOf(gpos);
-            if (proto && typeof proto.applyAnchor === 'function' && !proto.__nullAnchorPatched) {
-                const origApplyAnchor = proto.applyAnchor;
-                proto.applyAnchor = function (markRecord, baseAnchor, baseGlyphIndex) {
-                    if (!baseAnchor || !markRecord || !markRecord.markAnchor) return;
-                    return origApplyAnchor.call(this, markRecord, baseAnchor, baseGlyphIndex);
-                };
+            if (proto && !proto.__nullAnchorPatched) {
+                if (typeof proto.applyAnchor === 'function') {
+                    const origApplyAnchor = proto.applyAnchor;
+                    proto.applyAnchor = function (markRecord, baseAnchor, baseGlyphIndex) {
+                        if (!baseAnchor || !markRecord || !markRecord.markAnchor) return;
+                        return origApplyAnchor.call(this, markRecord, baseAnchor, baseGlyphIndex);
+                    };
+                }
+                if (typeof proto.getAnchor === 'function') {
+                    const origGetAnchor = proto.getAnchor;
+                    proto.getAnchor = function (anchor) {
+                        if (!anchor) return { x: 0, y: 0 };
+                        return origGetAnchor.call(this, anchor);
+                    };
+                }
                 proto.__nullAnchorPatched = true;
                 fontkitPatched = true;
             }
