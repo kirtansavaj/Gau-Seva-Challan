@@ -1,4 +1,5 @@
 import { authApi } from '../api/challanApi.js';
+import { API_URL } from '../config.js';
 
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
@@ -19,6 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = '/dashboard';
         return;
     }
+
+    // Wake up Render backend in the background while user types credentials
+    const healthUrl = API_URL.replace(/\/api\/?$/, '/');
+    fetch(healthUrl, { method: 'GET' }).catch(() => {});
 
     const loginForm = document.getElementById('loginForm');
     const errorMessage = document.getElementById('loginError');
@@ -73,9 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('adminUsername', data.admin.username);
                 showToast('User login successful', 'success');
-                setTimeout(() => {
-                    window.location.href = '/dashboard';
-                }, 1000);
+                window.location.href = '/dashboard';
             } else {
                 throw new Error('Wrong credentials');
             }

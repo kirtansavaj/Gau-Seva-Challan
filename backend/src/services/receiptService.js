@@ -137,6 +137,34 @@ function wrapMixedText(doc, text, maxWidth, fontSize, bold = false) {
     return lines;
 }
 
+let fontkitPatched = false;
+
+/**
+ * Guard against a fontkit GPOS bug where null anchors in NotoSansGujarati
+ * throw `Cannot read properties of null (reading 'xCoordinate')`.
+ */
+function ensureFontkitNullAnchorGuard(doc) {
+    if (fontkitPatched) return;
+    try {
+        doc.font('Gujarati');
+        const gpos = doc._font?.font?._layoutEngine?.engine?.GPOSProcessor;
+        if (gpos) {
+            const proto = Object.getPrototypeOf(gpos);
+            if (proto && typeof proto.applyAnchor === 'function' && !proto.__nullAnchorPatched) {
+                const origApplyAnchor = proto.applyAnchor;
+                proto.applyAnchor = function (markRecord, baseAnchor, baseGlyphIndex) {
+                    if (!baseAnchor || !markRecord || !markRecord.markAnchor) return;
+                    return origApplyAnchor.call(this, markRecord, baseAnchor, baseGlyphIndex);
+                };
+                proto.__nullAnchorPatched = true;
+                fontkitPatched = true;
+            }
+        }
+    } catch (_) {
+        // Non-fatal: continue with default fontkit behavior
+    }
+}
+
 /**
  * Generate a PDF receipt for a donation and return a Promise resolving to a Buffer.
  * Styled from the Stitch "Vaishnav Gau Seva Trust — Modern Donation Slip" A4 layout.
@@ -157,6 +185,7 @@ function generatePdfReceipt(donation) {
             const gujaratiFont = path.join(__dirname, '../assets/fonts/NotoSansGujarati-Regular.ttf');
             doc.registerFont('English', englishFont);
             doc.registerFont('Gujarati', gujaratiFont);
+            ensureFontkitNullAnchorGuard(doc);
 
             const pageW = doc.page.width;   // 595.28pt (matches 794px * 0.75)
             const pageH = doc.page.height;  // 841.89pt (matches 1123px * 0.75)
